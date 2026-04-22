@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal — Programación 1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #fff; color: #222; font-size: 15px; line-height: 1.7; }
+  a { color: #222; }
+
+  /* NAV */
+  nav { background: #222; display: flex; align-items: center; gap: 4px; padding: 0 24px; height: 52px; position: sticky; top: 0; z-index: 10; }
+  nav span { color: #fff; font-size: 14px; font-weight: bold; margin-right: 20px; white-space: nowrap; }
+  nav button { background: none; border: none; color: #ccc; font-size: 13px; padding: 6px 12px; cursor: pointer; border-radius: 3px; }
+  nav button:hover { background: #333; color: #fff; }
+  nav button.active { color: #fff; border-bottom: 2px solid #fff; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* LAYOUT */
+  .inner { max-width: 800px; margin: 0 auto; padding: 40px 24px 60px; }
+
+  /* HERO */
+  .hero { padding: 48px 24px 36px; border-bottom: 1px solid #ddd; }
+  .hero-inner { max-width: 800px; margin: 0 auto; }
+  .hero small { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #888; display: block; margin-bottom: 14px; }
+  .hero h1 { font-size: 32px; font-weight: normal; color: #111; margin-bottom: 12px; line-height: 1.2; }
+  .hero p { font-size: 15px; color: #666; max-width: 480px; }
+
+  /* STUDENT CARD */
+  .student { display: flex; flex-wrap: wrap; border: 1px solid #ddd; border-radius: 4px; margin-top: 28px; max-width: 560px; }
+  .student div { padding: 12px 20px; flex: 1; min-width: 140px; border-right: 1px solid #ddd; }
+  .student div:last-child { border-right: none; }
+  .student label { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #999; margin-bottom: 4px; }
+  .student span { font-size: 13px; color: #333; }
+
+  /* SECTIONS */
+  h2 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #999; margin: 40px 0 14px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+  p { color: #444; margin-bottom: 16px; }
+
+  /* QUOTE BOX */
+  .quote { border-left: 2px solid #333; padding: 14px 20px; background: #f9f9f9; margin-bottom: 24px; }
+  .quote p { margin: 0; color: #333; }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #ddd; border: 1px solid #ddd; margin-bottom: 24px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: #ddd; border: 1px solid #ddd; margin-bottom: 24px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: #ddd; border: 1px solid #ddd; margin-bottom: 24px; }
+  @media(max-width:600px){ .grid2,.grid3,.grid4 { grid-template-columns: 1fr 1fr; } }
+  @media(max-width:380px){ .grid2,.grid3,.grid4 { grid-template-columns: 1fr; } }
+  .cell { background: #fff; padding: 20px; }
+  .cell h3 { font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #111; }
+  .cell small { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #aaa; display: block; margin-bottom: 6px; }
+  .cell p { font-size: 13px; color: #555; margin: 0; }
+
+  /* LIST */
+  .clean-list { border: 1px solid #ddd; margin-bottom: 24px; }
+  .clean-list li { list-style: none; padding: 11px 18px; border-bottom: 1px solid #eee; font-size: 14px; color: #444; }
+  .clean-list li:last-child { border-bottom: none; }
+  .clean-list li::before { content: "— "; color: #bbb; }
+
+  /* ACCORDION */
+  .acc-item { border-bottom: 1px solid #eee; }
+  .acc-item:first-child { border-top: 1px solid #eee; }
+  .acc-head { display: flex; align-items: center; gap: 16px; padding: 16px 0; cursor: pointer; }
+  .acc-head:hover .acc-name { color: #000; }
+  .acc-letter { font-size: 20px; width: 26px; flex-shrink: 0; color: #111; }
+  .acc-meta { flex: 1; }
+  .acc-tag { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #bbb; margin-bottom: 2px; }
+  .acc-name { font-size: 14px; font-weight: bold; color: #444; }
+  .acc-arrow { font-size: 11px; color: #bbb; transition: transform .2s; }
+  .acc-item.open .acc-arrow { transform: rotate(180deg); }
+  .acc-body { display: none; padding: 0 0 20px 42px; }
+  .acc-item.open .acc-body { display: block; }
+  .acc-body p { font-size: 14px; color: #444; margin-bottom: 14px; }
+
+  /* SOURCES */
+  .sources { border-top: 1px solid #eee; padding-top: 16px; }
+  .sources small { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #bbb; display: block; margin-bottom: 10px; }
+  .sources p { font-size: 13px; color: #888; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span>Programación 1</span>
+  <button class="active" onclick="show('home',this)">Inicio</button>
+  <button onclick="show('arch',this)">Arquitectura</button>
+  <button onclick="show('solid',this)">SOLID</button>
+  <button onclick="show('patterns',this)">Patrones</button>
+</nav>
+
+
+<!-- ── INICIO ── -->
+<div id="home" class="page active">
+  <div class="hero">
+    <div class="hero-inner">
+      <small>Programación 1</small>
+      <h1>Portal académico de Ingeniería de Software</h1>
+      <p>Un espacio para entender los conceptos esenciales del diseño y desarrollo de software moderno.</p>
+      <div class="student">
+        <div><label>Nombre</label><span>Yogenizon Gomera</span></div>
+        <div><label>Matrícula</label><span>2025-1149</span></div>
+        <div><label>Materia</label><span>Programación 1</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="inner">
+    <h2>Sobre este portal</h2>
+    <p>Este portal reúne tres temas que todo estudiante de Ingeniería de Software necesita entender: arquitectura, principios SOLID y patrones de diseño. No basta con escribir código que funcione — hay que diseñar sistemas que se puedan mantener, ampliar y entender por cualquier persona del equipo.</p>
+
+    <h2>Por qué importa la ingeniería de software</h2>
+    <div class="grid4">
+      <div class="cell"><h3>Código organizado</h3><p>Un sistema bien estructurado es fácil de leer por cualquier desarrollador que se una al proyecto.</p></div>
+      <div class="cell"><h3>Menos errores</h3><p>Cuando cada parte tiene una responsabilidad clara, los errores son más fáciles de encontrar y corregir.</p></div>
+      <div class="cell"><h3>Crece sin romperse</h3><p>Un buen diseño permite agregar funcionalidades nuevas sin tocar lo que ya funciona.</p></div>
+      <div class="cell"><h3>Trabajo en equipo</h3><p>Cuando todos siguen los mismos principios, colaborar es más rápido y menos propenso a conflictos.</p></div>
+    </div>
+
+    <h2>Temas del portal</h2>
+    <div class="grid3">
+      <div class="cell"><small>01</small><h3>Arquitectura de Software</h3><p>La estructura que organiza un sistema antes de escribir una sola línea de código.</p></div>
+      <div class="cell"><small>02</small><h3>Principios SOLID</h3><p>Cinco principios para escribir clases y módulos de forma limpia y profesional.</p></div>
+      <div class="cell"><small>03</small><h3>Patrones de Diseño</h3><p>Soluciones reutilizables a problemas que se repiten en el desarrollo de software.</p></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── ARQUITECTURA ── -->
+<div id="arch" class="page">
+  <div class="hero">
+    <div class="hero-inner">
+      <small>Subpágina 01</small>
+      <h1>Arquitectura de Software</h1>
+      <p>La estructura que da forma a un sistema antes de que exista una sola línea de código.</p>
+    </div>
+  </div>
+  <div class="inner">
+
+    <h2>Definición</h2>
+    <div class="quote">
+      <p>La arquitectura de software es la estructura general de un sistema: cómo se organizan sus componentes, cómo se comunican entre sí y qué decisiones guían su diseño. Es como el plano de un edificio antes de construirlo. Define las grandes decisiones que afectan todo el proyecto: qué tecnologías usar, cómo dividir el sistema y cómo manejar el rendimiento, la seguridad y el mantenimiento.</p>
+    </div>
+
+    <h2>Explicación</h2>
+    <p>Cuando desarrollas una aplicación grande, necesitas decidir cómo organizarla antes de escribir la primera línea de código. La arquitectura te da esa estructura. No es algo que "sucede solo" — hay que diseñarla conscientemente. Una mala arquitectura puede hacer que el proyecto colapse con el tiempo, aunque el código funcione de forma individual.</p>
+
+    <h2>Ejemplos</h2>
+    <div class="grid2">
+      <div class="cell">
+        <h3>Ejemplo práctico — App de e-commerce</h3>
+        <p>Una tienda online se divide en tres capas: presentación (lo que ve el usuario), lógica de negocio (pedidos y precios) y datos (base de datos). Cada capa tiene su función y no mezcla responsabilidades.</p>
+      </div>
+      <div class="cell">
+        <h3>Analogía — El plano del arquitecto</h3>
+        <p>Es como construir una casa: antes de poner ladrillos necesitas los planos. El arquitecto decide dónde van las habitaciones y las instalaciones. Sin plano, el resultado es un caos aunque cada ladrillo sea de buena calidad.</p>
+      </div>
+    </div>
+
+    <h2>Puntos clave</h2>
+    <ul class="clean-list">
+      <li>Define la estructura global del sistema antes de programar</li>
+      <li>Facilita el trabajo en equipo: cada uno trabaja en su capa o módulo</li>
+      <li>Hace el sistema más fácil de mantener y escalar con el tiempo</li>
+      <li>Las decisiones de arquitectura son difíciles de cambiar una vez implementadas</li>
+      <li>Estilos comunes: MVC, Microservicios, Arquitectura de Capas (N-Tier)</li>
+    </ul>
+
+    <div class="sources">
+      <small>Fuentes</small>
+      <p>Bass, L., Clements, P. & Kazman, R. — <em>Software Architecture in Practice</em>. SEI Series, Addison-Wesley.</p>
+      <p>Fowler, M. — <em>Patterns of Enterprise Application Architecture</em>. Addison-Wesley.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── SOLID ── -->
+<div id="solid" class="page">
+  <div class="hero">
+    <div class="hero-inner">
+      <small>Subpágina 02</small>
+      <h1>Principios SOLID</h1>
+      <p>Cinco principios de diseño orientado a objetos para escribir código limpio y profesional.</p>
+    </div>
+  </div>
+  <div class="inner">
+
+    <h2>Definición</h2>
+    <div class="quote">
+      <p>SOLID es un acrónimo que agrupa 5 principios de diseño orientado a objetos propuestos por Robert C. Martin. Su objetivo es crear software más fácil de mantener, entender y extender. Cada letra representa un principio: Single Responsibility, Open/Closed, Liskov, Interface Segregation y Dependency Inversion.</p>
+    </div>
+
+    <h2>Los 5 principios</h2>
+
+    <div class="acc-item open">
+      <div class="acc-head" onclick="tog(this)">
+        <span class="acc-letter">S</span>
+        <div class="acc-meta"><div class="acc-tag">Single Responsibility Principle</div><div class="acc-name">Responsabilidad única</div></div>
+        <span class="acc-arrow">▾</span>
+      </div>
+      <div class="acc-body">
+        <p>Una clase debe tener una sola razón para cambiar. Cada módulo debe encargarse de una única responsabilidad. Esto hace el código más fácil de entender, modificar y probar de forma independiente.</p>
+        <div class="grid2">
+          <div class="cell"><small>Ejemplo práctico</small><p>La clase <code>Usuario</code> gestiona datos. El envío de correos lo hace <code>EmailService</code>.</p></div>
+          <div class="cell"><small>Analogía</small><p>Un chef cocina, no hace las cuentas ni limpia el salón. Cada empleado tiene su rol.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="tog(this)">
+        <span class="acc-letter">O</span>
+        <div class="acc-meta"><div class="acc-tag">Open / Closed Principle</div><div class="acc-name">Abierto para extender, cerrado para modificar</div></div>
+        <span class="acc-arrow">▾</span>
+      </div>
+      <div class="acc-body">
+        <p>El software debe estar abierto para agregar funcionalidad nueva, pero cerrado para modificar lo que ya funciona. Se logra con herencia e interfaces, no editando clases existentes.</p>
+        <div class="grid2">
+          <div class="cell"><small>Ejemplo práctico</small><p>Para agregar PayPal creas una nueva clase que implementa <code>Pago</code>, sin tocar el código existente.</p></div>
+          <div class="cell"><small>Analogía</small><p>Instalas apps nuevas en tu teléfono sin cambiar el hardware. El dispositivo base no cambia.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="tog(this)">
+        <span class="acc-letter">L</span>
+        <div class="acc-meta"><div class="acc-tag">Liskov Substitution Principle</div><div class="acc-name">Sustitución de Liskov</div></div>
+        <span class="acc-arrow">▾</span>
+      </div>
+      <div class="acc-body">
+        <p>Las subclases deben poder reemplazar a su clase base sin que el programa falle. El código que usa la clase padre debe funcionar igual con cualquier subclase.</p>
+        <div class="grid2">
+          <div class="cell"><small>Ejemplo práctico</small><p>Si el método acepta <code>Animal</code>, debe funcionar igual con <code>Perro</code> o <code>Gato</code> sin errores.</p></div>
+          <div class="cell"><small>Analogía</small><p>Si el contrato pide un conductor, cualquier conductor lo cumple, sea de auto o camión.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="tog(this)">
+        <span class="acc-letter">I</span>
+        <div class="acc-meta"><div class="acc-tag">Interface Segregation Principle</div><div class="acc-name">Segregación de interfaces</div></div>
+        <span class="acc-arrow">▾</span>
+      </div>
+      <div class="acc-body">
+        <p>Ninguna clase debería implementar métodos que no usa. Mejor muchas interfaces pequeñas y específicas que una sola gigante con todo incluido.</p>
+        <div class="grid2">
+          <div class="cell"><small>Ejemplo práctico</small><p>En lugar de una interfaz con 10 métodos, creas <code>Imprimible</code>, <code>Escaneable</code> y <code>Faxeable</code> por separado.</p></div>
+          <div class="cell"><small>Analogía</small><p>El cajero del banco no necesita manejar el almacén. No le des funciones que no le corresponden.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-head" onclick="tog(this)">
+        <span class="acc-letter">D</span>
+        <div class="acc-meta"><div class="acc-tag">Dependency Inversion Principle</div><div class="acc-name">Inversión de dependencias</div></div>
+        <span class="acc-arrow">▾</span>
+      </div>
+      <div class="acc-body">
+        <p>Los módulos de alto nivel no deben depender de los de bajo nivel. Ambos deben depender de abstracciones (interfaces), no de implementaciones concretas.</p>
+        <div class="grid2">
+          <div class="cell"><small>Ejemplo práctico</small><p><code>Pedido</code> depende de la interfaz <code>Notificador</code>, no de <code>EmailNotificador</code>. Cambiar a SMS no toca <code>Pedido</code>.</p></div>
+          <div class="cell"><small>Analogía</small><p>Un enchufe estándar conecta cualquier dispositivo sin depender de la marca del aparato.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Puntos clave</h2>
+    <ul class="clean-list">
+      <li>Hacen el código más fácil de mantener, testear y ampliar</li>
+      <li>Reducen el acoplamiento entre clases y módulos del sistema</li>
+      <li>Permiten agregar funcionalidades sin romper lo que ya existe</li>
+      <li>Son la base del diseño orientado a objetos de calidad profesional</li>
+    </ul>
+
+    <div class="sources">
+      <small>Fuentes</small>
+      <p>Martin, R.C. — <em>Clean Code: A Handbook of Agile Software Craftsmanship</em>. Prentice Hall.</p>
+      <p>Martin, R.C. — <em>Agile Software Development: Principles, Patterns, and Practices</em>. Pearson.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── PATRONES ── -->
+<div id="patterns" class="page">
+  <div class="hero">
+    <div class="hero-inner">
+      <small>Subpágina 03</small>
+      <h1>Patrones de Diseño</h1>
+      <p>Soluciones probadas a problemas comunes que se repiten en el desarrollo de software.</p>
+    </div>
+  </div>
+  <div class="inner">
+
+    <h2>Definición</h2>
+    <div class="quote">
+      <p>Los patrones de diseño son soluciones reutilizables a problemas comunes en el desarrollo de software. No son código que copias y pegas — son plantillas que te guían para resolver un problema de forma probada. Fueron popularizados por el libro de la "Gang of Four" en 1994 y se agrupan en tres categorías: creacionales, estructurales y de comportamiento.</p>
+    </div>
+
+    <h2>Explicación</h2>
+    <p>Cuando llevas tiempo programando, te das cuenta de que ciertos problemas se repiten: cómo crear objetos, cómo organizar clases, cómo gestionar la comunicación entre módulos. Los patrones de diseño son las soluciones que la comunidad ha refinado y validado durante décadas. Conocerlos te hace hablar el mismo idioma que cualquier desarrollador profesional.</p>
+
+    <h2>Ejemplos</h2>
+    <div class="grid2">
+      <div class="cell">
+        <h3>Ejemplo práctico — Singleton</h3>
+        <p>En una app necesitas que solo exista una conexión a la base de datos. Con Singleton garantizas que <code>DatabaseConnection</code> crea la instancia solo una vez y siempre devuelve la misma, evitando conexiones duplicadas.</p>
+      </div>
+      <div class="cell">
+        <h3>Analogía — Observer</h3>
+        <p>Es como suscribirse a un canal de YouTube: cuando el creador publica un video, todos sus suscriptores reciben la notificación automáticamente, sin que el creador le avise a cada uno por separado.</p>
+      </div>
+    </div>
+
+    <h2>Creacionales — cómo crear objetos</h2>
+    <div class="grid3">
+      <div class="cell"><h3>Singleton</h3><p>Garantiza una sola instancia de una clase en todo el sistema.</p></div>
+      <div class="cell"><h3>Factory Method</h3><p>Delega la creación de objetos a subclases según el contexto.</p></div>
+      <div class="cell"><h3>Builder</h3><p>Construye objetos complejos paso a paso de forma controlada.</p></div>
+    </div>
+
+    <h2>Estructurales — cómo organizar clases</h2>
+    <div class="grid3">
+      <div class="cell"><h3>Adapter</h3><p>Conecta dos interfaces incompatibles sin modificar ninguna.</p></div>
+      <div class="cell"><h3>Decorator</h3><p>Agrega comportamiento a un objeto sin cambiar su clase.</p></div>
+      <div class="cell"><h3>Facade</h3><p>Simplifica una interfaz compleja exponiendo solo lo necesario.</p></div>
+    </div>
+
+    <h2>De comportamiento — cómo se comunican</h2>
+    <div class="grid3">
+      <div class="cell"><h3>Observer</h3><p>Notifica a todos los dependientes cuando el estado cambia.</p></div>
+      <div class="cell"><h3>Strategy</h3><p>Intercambia algoritmos en tiempo de ejecución sin cambiar el cliente.</p></div>
+      <div class="cell"><h3>Command</h3><p>Encapsula una acción como objeto para ejecutarla o deshacerla.</p></div>
+    </div>
+
+    <h2>Puntos clave</h2>
+    <ul class="clean-list">
+      <li>Evitan reinventar la rueda en problemas que ya tienen solución probada</li>
+      <li>Mejoran la comunicación en equipos: todos usan el mismo vocabulario</li>
+      <li>Son independientes del lenguaje de programación</li>
+      <li>No todos aplican a todos los problemas — hay que saber cuándo usarlos</li>
+    </ul>
+
+    <div class="sources">
+      <small>Fuentes</small>
+      <p>Gamma, E. et al. — <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>. GoF, Addison-Wesley.</p>
+      <p>Freeman, E. & Freeman, E. — <em>Head First Design Patterns</em>. O'Reilly Media.</p>
+    </div>
+  </div>
+</div>
+
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+function tog(head) {
+  head.closest('.acc-item').classList.toggle('open');
+}
+</script>
+</body>
+</html>
